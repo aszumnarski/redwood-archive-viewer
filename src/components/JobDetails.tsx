@@ -1,73 +1,165 @@
+import {
+  Box,
+  Divider,
+  Typography,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+} from "@mui/material";
+
 import type { ArchiveNode } from "../models/ArchiveNode";
 import type { JobFileMetadata } from "../models/JobFileMetadata";
+
 import FileList from "./FileList";
 
 interface Props {
-    node: ArchiveNode;
-    onFileSelected: (file: JobFileMetadata) => void;
+  node: ArchiveNode;
+  selectedFile?: JobFileMetadata;
+  onFileSelected: (file: JobFileMetadata) => void;
 }
 
 export default function JobDetails({
-    node,
-    onFileSelected
+  node,
+  selectedFile,
+  onFileSelected,
 }: Props) {
+  const metadata = node.metadata;
 
-    const metadata = node.metadata;
+  if (!metadata) {
+    return <Typography>No metadata available.</Typography>;
+  }
 
-    if (!metadata) {
-        return <div>No metadata available.</div>;
-    }
+  return (
+    <Box>
+      <Typography variant="h5" gutterBottom>
+        {metadata.jobDefinition}
+      </Typography>
 
-    return (
-        <div>
+      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+        {metadata.type}
+      </Typography>
 
-            <h2>{metadata.jobDefinition}</h2>
+      <Divider sx={{ mb: 2 }} />
 
-            <p>
-                <strong>Job Id:</strong> {metadata.jobId}
-            </p>
+      <Typography variant="h6" gutterBottom>
+        Metadata
+      </Typography>
 
-            <p>
-                <strong>Status:</strong> {metadata.status}
-            </p>
+      <Box sx={{ mb: 3 }}>
+        <Typography>
+          <strong>Job Id:</strong> {metadata.jobId}
+        </Typography>
 
-            <p>
-                <strong>Owner:</strong> {metadata.owner}
-            </p>
+        <Typography>
+          <strong>Unique Id:</strong> {metadata.uniqueId}
+        </Typography>
 
-            <p>
-                <strong>Type:</strong> {metadata.type}
-            </p>
+        <Typography>
+          <strong>Status:</strong> {metadata.status}
+        </Typography>
 
-            <h3>Parameters</h3>
+        <Typography>
+          <strong>Owner:</strong> {metadata.owner}
+        </Typography>
+      </Box>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>In Value</th>
-                        <th>Out Value</th>
-                    </tr>
-                </thead>
+      <Divider sx={{ mb: 2 }} />
 
-                <tbody>
-                    {metadata.parameters?.map(parameter => (
-                        <tr key={parameter.name}>
-                            <td>{parameter.name}</td>
-                            <td>{parameter.inValue}</td>
-                            <td>{parameter.outValue}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+      <Typography variant="h6" gutterBottom>
+        Timing
+      </Typography>
 
-            <h3>Files</h3>
+      <Box sx={{ mb: 3 }}>
+        <Typography>
+          <strong>Submit:</strong> {metadata.submitTime}
+        </Typography>
 
-            <FileList
-                files={metadata.files}
-                onFileSelected={onFileSelected}
-            />
+        <Typography>
+          <strong>Start:</strong> {metadata.startTime}
+        </Typography>
 
-        </div>
-    );
+        <Typography>
+          <strong>End:</strong> {metadata.endTime}
+        </Typography>
+      </Box>
+
+      <Divider sx={{ mb: 2 }} />
+
+      <Typography variant="h6" gutterBottom>
+        Statistics
+      </Typography>
+
+      <Box sx={{ mb: 3 }}>
+        <Typography>
+          <strong>Parameters:</strong> {metadata.parameters?.length ?? 0}
+        </Typography>
+
+        <Typography>
+          <strong>Files:</strong> {metadata.files?.length ?? 0}
+        </Typography>
+      </Box>
+
+      <Divider sx={{ mb: 2 }} />
+
+      <Typography variant="h6" gutterBottom>
+        Parameters
+      </Typography>
+
+      <TableContainer component={Paper} sx={{ mb: 3, maxHeight: 300 }}>
+        <Table stickyHeader size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Name</TableCell>
+              <TableCell>In Value</TableCell>
+              <TableCell>Out Value</TableCell>
+            </TableRow>
+          </TableHead>
+
+          <TableBody>
+            {metadata.parameters?.map((parameter) => (
+              <TableRow key={parameter.name}>
+                <TableCell sx={{ width: "30%" }}>{parameter.name}</TableCell>
+
+                <TableCell
+                  sx={{
+                    width: "35%",
+                    wordBreak: "break-word",
+                    whiteSpace: "normal",
+                  }}
+                >
+                  {parameter.inValue}
+                </TableCell>
+
+                <TableCell
+                  sx={{
+                    width: "35%",
+                    wordBreak: "break-word",
+                    whiteSpace: "normal",
+                  }}
+                >
+                  {parameter.outValue}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      <Divider sx={{ mb: 2 }} />
+
+      <Typography variant="h6" gutterBottom>
+        Files
+      </Typography>
+
+      <FileList
+        files={metadata.files}
+        selectedFile={selectedFile}
+        onFileSelected={onFileSelected}
+      />
+    </Box>
+  );
 }

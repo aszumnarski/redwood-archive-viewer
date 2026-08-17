@@ -1,53 +1,84 @@
+import { Box, Button, Paper, Typography } from "@mui/material";
+
 interface Props {
-    fileName: string;
-    content: string;
-    onDownload: () => void;
+  fileName: string;
+  content: string;
+  onDownload: () => void;
 }
 
-export default function FileViewer({
-    fileName,
-    content,
-    onDownload
-}: Props) {
+export default function FileViewer({ fileName, content, onDownload }: Props) {
+  const wasTruncated = content.includes("FILE PREVIEW TRUNCATED");
 
-    return (
-        <div>
+  return (
+    <Box>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 2,
+        }}
+      >
+        <Typography variant="h6">📄 {fileName}</Typography>
 
-            <div
-                style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center"
-                }}
-            >
-                <h3>{fileName}</h3>
+        <Box
+          sx={{
+            display: "flex",
+            gap: 1,
+          }}
+        >
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={() => navigator.clipboard.writeText(content)}
+          >
+            Copy
+          </Button>
 
-                <button
-                    onClick={onDownload}
-                >
-                    Download
-                </button>
-            </div>
+          <Button variant="outlined" size="small" onClick={onDownload}>
+            Download
+          </Button>
+        </Box>
+      </Box>
 
-            <div
-                style={{
-                    border: "1px solid #ddd",
-                    padding: "10px",
-                    maxHeight: "600px",
-                    overflow: "auto",
-                    backgroundColor: "#f5f5f5"
-                }}
-            >
-                <pre
-                    style={{
-                        whiteSpace: "pre-wrap",
-                        margin: 0
-                    }}
-                >
-                    {content}
-                </pre>
-            </div>
+      {wasTruncated && (
+        <Typography
+          sx={{
+            mb: 2,
+            color: "warning.main",
+          }}
+        >
+          Preview truncated. Download the file to view the complete contents.
+        </Typography>
+      )}
 
-        </div>
-    );
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 2,
+          maxHeight: "65vh",
+          overflow: "auto",
+          backgroundColor: "background.default",
+        }}
+      >
+        <pre
+          style={{
+            margin: 0,
+
+            fontFamily: "Consolas, Monaco, 'Courier New', monospace",
+
+            fontSize: "13px",
+
+            lineHeight: "1.4",
+
+            whiteSpace: "pre-wrap",
+
+            wordBreak: "break-word",
+          }}
+        >
+          {content}
+        </pre>
+      </Paper>
+    </Box>
+  );
 }
