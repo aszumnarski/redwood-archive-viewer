@@ -1,6 +1,13 @@
 import { ArchiveParser } from "../services/ArchiveParser";
+import type { Archive } from "../models/Archive";
 
-export default function ArchiveUploader() {
+interface Props {
+    onArchiveLoaded: (archive: Archive) => void;
+}
+
+export default function ArchiveUploader(
+    { onArchiveLoaded }: Props
+) {
 
     const parser = new ArchiveParser();
 
@@ -14,13 +21,10 @@ export default function ArchiveUploader() {
             return;
         }
 
-        const archive = await parser.parse(file);
+        const archive =
+            await parser.parse(file);
 
-        console.log("MANIFEST");
-        console.log(archive.manifest);
-
-        console.log("TREE");
-        console.log(archive.tree);
+        onArchiveLoaded(archive);
     };
 
     return (
