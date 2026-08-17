@@ -1,9 +1,10 @@
 import type { ArchiveNode } from "../models/ArchiveNode";
+import type { JobFileMetadata } from "../models/JobFileMetadata";
 import FileList from "./FileList";
 
 interface Props {
     node: ArchiveNode;
-    onFileSelected: (zipPath: string) => void;
+    onFileSelected: (file: JobFileMetadata) => void;
 }
 
 export default function JobDetails({
