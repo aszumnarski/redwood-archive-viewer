@@ -5,19 +5,24 @@ interface Props {
     rootNode: ArchiveNode;
     selectedNode?: ArchiveNode;
     onNodeSelected: (node: ArchiveNode) => void;
+    expandAll?: boolean;
+    searchText?: string;
 }
 
 export default function ArchiveTree({
     rootNode,
     selectedNode,
-    onNodeSelected
+    onNodeSelected,
+    expandAll,
+    searchText
 }: Props) {
     return (
         <TreeNode
             node={rootNode}
             selectedNode={selectedNode}
             onNodeSelected={onNodeSelected}
-            initiallyExpanded
+            expandAll={expandAll}
+            searchText={searchText}
         />
     );
 }

@@ -1,6 +1,12 @@
 import { useMemo, useState } from "react";
 
-import { ThemeProvider, CssBaseline, IconButton } from "@mui/material";
+import {
+  ThemeProvider,
+  CssBaseline,
+  IconButton,
+  Button,
+  TextField,
+} from "@mui/material";
 
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 
@@ -20,6 +26,8 @@ import BinaryFileView from "./components/BinaryFileView";
 import type { Archive } from "./models/Archive";
 import type { ArchiveNode } from "./models/ArchiveNode";
 import type { JobFileMetadata } from "./models/JobFileMetadata";
+import { ArchiveStatisticsService } from "./services/ArchiveStatisticsService";
+import StatisticsView from "./components/StatisticsView";
 
 const MAX_PREVIEW_SIZE = 500_000;
 
@@ -36,6 +44,10 @@ function App() {
     useState<JobFileMetadata>();
 
   const [darkMode, setDarkMode] = useState(true);
+
+  const [expandAll, setExpandAll] = useState<boolean>();
+
+  const [searchText, setSearchText] = useState("");
 
   const isTextFile = (fileName: string): boolean => {
     const lower = fileName.toLowerCase();
@@ -130,6 +142,10 @@ function App() {
     URL.revokeObjectURL(url);
   };
 
+  const statistics = archive?.rootNode
+    ? new ArchiveStatisticsService().calculate(archive.rootNode)
+    : undefined;
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
@@ -166,6 +182,8 @@ function App() {
           </Box>
         )}
 
+        {statistics && <StatisticsView statistics={statistics} />}
+
         {archive?.rootNode && (
           <Box
             sx={{
@@ -198,10 +216,44 @@ function App() {
                   Archive Tree
                 </Typography>
 
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Search"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                />
+
+                <Box
+                  sx={{
+                    display: "flex",
+                    gap: 1,
+                    mb: 1,
+                  }}
+                >
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => setExpandAll(true)}
+                  >
+                    Expand All
+                  </Button>
+
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => setExpandAll(false)}
+                  >
+                    Collapse All
+                  </Button>
+                </Box>
+
                 <ArchiveTree
                   rootNode={archive.rootNode}
                   selectedNode={selectedNode}
                   onNodeSelected={setSelectedNode}
+                  expandAll={expandAll}
+                  searchText={searchText}
                 />
               </CardContent>
             </Card>

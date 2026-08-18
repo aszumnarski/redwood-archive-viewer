@@ -14,10 +14,6 @@ export default function ManifestView({ manifest }: Props) {
 
         <Typography variant="body2" color="text.secondary">
           Root Job: {manifest.rootJobId}
-          {" | "}
-          Jobs: {manifest.jobCount}
-          {" | "}
-          Files: {manifest.fileCount}
         </Typography>
       </CardContent>
     </Card>
