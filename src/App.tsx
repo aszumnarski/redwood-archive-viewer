@@ -25,7 +25,7 @@ import BinaryFileView from "./components/BinaryFileView";
 
 import type { Archive } from "./models/Archive";
 import type { ArchiveNode } from "./models/ArchiveNode";
-import type { JobFileMetadata } from "./models/JobFileMetadata";
+import type { ArchiveFile } from "./models/ArchiveFile";
 import { ArchiveStatisticsService } from "./services/ArchiveStatisticsService";
 import StatisticsView from "./components/StatisticsView";
 
@@ -36,16 +36,17 @@ function App() {
 
   const [selectedNode, setSelectedNode] = useState<ArchiveNode>();
 
-  const [selectedFile, setSelectedFile] = useState<JobFileMetadata>();
+  const [selectedFile, setSelectedFile] = useState<ArchiveFile>();
 
   const [selectedFileContent, setSelectedFileContent] = useState<string>();
 
   const [selectedBinaryFile, setSelectedBinaryFile] =
-    useState<JobFileMetadata>();
+    useState<ArchiveFile>();
 
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
 
-  const [expandAll, setExpandAll] = useState<boolean>();
+  const [expandAll, setExpandAll] = useState(false);
+  const [treeVersion, setTreeVersion] = useState(0);
 
   const [searchText, setSearchText] = useState("");
 
@@ -73,7 +74,7 @@ function App() {
 
   const theme = useMemo(() => (darkMode ? darkTheme : lightTheme), [darkMode]);
 
-  const openFile = async (file: JobFileMetadata) => {
+  const openFile = async (file: ArchiveFile) => {
     if (!archive?.zip) {
       return;
     }
@@ -89,7 +90,7 @@ function App() {
       return;
     }
 
-    const zipEntry = archive.zip.file(file.zipPath);
+    const zipEntry = archive.zip.file(file.archivePath);
 
     if (!zipEntry) {
       return;
@@ -215,7 +216,6 @@ function App() {
                 <Typography variant="h6" gutterBottom>
                   Archive Tree
                 </Typography>
-
                 <TextField
                   fullWidth
                   size="small"
@@ -223,7 +223,6 @@ function App() {
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
                 />
-
                 <Box
                   sx={{
                     display: "flex",
@@ -234,7 +233,10 @@ function App() {
                   <Button
                     size="small"
                     variant="outlined"
-                    onClick={() => setExpandAll(true)}
+                    onClick={() => {
+                      setExpandAll(true);
+                      setTreeVersion((v) => v + 1);
+                    }}
                   >
                     Expand All
                   </Button>
@@ -242,17 +244,20 @@ function App() {
                   <Button
                     size="small"
                     variant="outlined"
-                    onClick={() => setExpandAll(false)}
+                    onClick={() => {
+                      setExpandAll(false);
+                      setTreeVersion((v) => v + 1);
+                    }}
                   >
                     Collapse All
                   </Button>
                 </Box>
-
                 <ArchiveTree
                   rootNode={archive.rootNode}
                   selectedNode={selectedNode}
                   onNodeSelected={setSelectedNode}
                   expandAll={expandAll}
+                  treeVersion={treeVersion}
                   searchText={searchText}
                 />
               </CardContent>
@@ -313,7 +318,7 @@ function App() {
                     fileName={selectedFile.name}
                     content={selectedFileContent}
                     onDownload={() =>
-                      downloadFile(selectedFile.zipPath, selectedFile.name)
+                      downloadFile(selectedFile.archivePath, selectedFile.name)
                     }
                   />
                 )}
@@ -323,7 +328,7 @@ function App() {
                     fileName={selectedBinaryFile.name}
                     onDownload={() =>
                       downloadFile(
-                        selectedBinaryFile.zipPath,
+                        selectedBinaryFile.archivePath,
                         selectedBinaryFile.name
                       )
                     }

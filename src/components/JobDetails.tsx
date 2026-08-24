@@ -12,14 +12,14 @@ import {
 } from "@mui/material";
 
 import type { ArchiveNode } from "../models/ArchiveNode";
-import type { JobFileMetadata } from "../models/JobFileMetadata";
+import type { ArchiveFile } from "../models/ArchiveFile";
 
 import FileList from "./FileList";
 
 interface Props {
   node: ArchiveNode;
-  selectedFile?: JobFileMetadata;
-  onFileSelected: (file: JobFileMetadata) => void;
+  selectedFile?: ArchiveFile;
+  onFileSelected: (file: ArchiveFile) => void;
 }
 
 export default function JobDetails({
@@ -27,20 +27,16 @@ export default function JobDetails({
   selectedFile,
   onFileSelected,
 }: Props) {
-  const metadata = node.metadata;
-
-  if (!metadata) {
-    return <Typography>No metadata available.</Typography>;
-  }
+  const job = node.job;
 
   return (
     <Box>
       <Typography variant="h5" gutterBottom>
-        {metadata.jobDefinition}
+        {job.jobDefinition}
       </Typography>
 
       <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-        {metadata.type}
+        {job.type}
       </Typography>
 
       <Divider sx={{ mb: 2 }} />
@@ -51,19 +47,19 @@ export default function JobDetails({
 
       <Box sx={{ mb: 3 }}>
         <Typography>
-          <strong>Job Id:</strong> {metadata.jobId}
+          <strong>Job Id:</strong> {job.jobId}
         </Typography>
 
         <Typography>
-          <strong>Unique Id:</strong> {metadata.uniqueId}
+          <strong>Unique Id:</strong> {job.uniqueId}
         </Typography>
 
         <Typography>
-          <strong>Status:</strong> {metadata.status}
+          <strong>Status:</strong> {job.status}
         </Typography>
 
         <Typography>
-          <strong>Owner:</strong> {metadata.owner}
+          <strong>Owner:</strong> {job.owner}
         </Typography>
       </Box>
 
@@ -75,15 +71,15 @@ export default function JobDetails({
 
       <Box sx={{ mb: 3 }}>
         <Typography>
-          <strong>Submit:</strong> {metadata.submitTime}
+          <strong>Submit:</strong> {job.submitTime}
         </Typography>
 
         <Typography>
-          <strong>Start:</strong> {metadata.startTime}
+          <strong>Start:</strong> {job.startTime}
         </Typography>
 
         <Typography>
-          <strong>End:</strong> {metadata.endTime}
+          <strong>End:</strong> {job.endTime}
         </Typography>
       </Box>
 
@@ -95,11 +91,11 @@ export default function JobDetails({
 
       <Box sx={{ mb: 3 }}>
         <Typography>
-          <strong>Parameters:</strong> {metadata.parameters?.length ?? 0}
+          <strong>Parameters:</strong> {job.parameters?.length ?? 0}
         </Typography>
 
         <Typography>
-          <strong>Files:</strong> {metadata.files?.length ?? 0}
+          <strong>Files:</strong> {job.files?.length ?? 0}
         </Typography>
       </Box>
 
@@ -120,7 +116,7 @@ export default function JobDetails({
           </TableHead>
 
           <TableBody>
-            {metadata.parameters?.map((parameter) => (
+            {job.parameters?.map((parameter) => (
               <TableRow key={parameter.name}>
                 <TableCell sx={{ width: "30%" }}>{parameter.name}</TableCell>
 
@@ -156,7 +152,7 @@ export default function JobDetails({
       </Typography>
 
       <FileList
-        files={metadata.files}
+        files={job.files}
         selectedFile={selectedFile}
         onFileSelected={onFileSelected}
       />

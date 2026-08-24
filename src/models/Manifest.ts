@@ -1,7 +1,7 @@
+import type { ArchiveJob } from "./ArchiveJob";
+
 export interface Manifest {
+    archiveVersion: number;
     rootJobId: number;
-    rootJobDefinition: string;
-    jobCount: number;
-    fileCount: number;
-    archiveTimestamp: string;
-  }
+    jobs: ArchiveJob[];
+}

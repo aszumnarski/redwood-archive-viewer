@@ -1,11 +1,12 @@
-import type { JobMetadata } from "./JobMetadata";
+import type { ArchiveJob } from "./ArchiveJob";
 
 export interface ArchiveNode {
-    id: string;
-    name: string;
-    path: string;
 
-    metadata?: JobMetadata;
+    id: string;
+
+    name: string;
+
+    job: ArchiveJob;
 
     children: ArchiveNode[];
 }

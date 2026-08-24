@@ -11,7 +11,8 @@ interface Props {
   selectedNode?: ArchiveNode;
   onNodeSelected: (node: ArchiveNode) => void;
   initiallyExpanded?: boolean;
-  expandAll?: boolean;
+  expandAll: boolean;
+  treeVersion: number;
   searchText?: string;
 }
 
@@ -21,15 +22,14 @@ export default function TreeNode({
   onNodeSelected,
   initiallyExpanded = false,
   expandAll,
+  treeVersion,
   searchText,
 }: Props) {
-  const [expanded, setExpanded] = useState(initiallyExpanded);
+  const [expanded, setExpanded] = useState(expandAll || initiallyExpanded);
 
   useEffect(() => {
-    if (expandAll !== undefined) {
-      setExpanded(expandAll);
-    }
-  }, [expandAll]);
+    setExpanded(expandAll);
+  }, [treeVersion, expandAll]);
 
   const searchActive = !!searchText && searchText.trim().length >= 3;
 
@@ -54,7 +54,7 @@ export default function TreeNode({
 
     const currentMatch =
       node.name.toLowerCase().includes(search) ||
-      String(node.metadata?.jobId ?? "").includes(search);
+      String(node.job?.jobId ?? "").includes(search);
 
     if (currentMatch) {
       return true;
@@ -71,16 +71,10 @@ export default function TreeNode({
     }
   }, [searchActive, matchesSearch]);
 
-  useEffect(() => {
-    if (!searchText || searchText.trim().length < 3) {
-      setExpanded(initiallyExpanded);
-    }
-  }, [searchText, initiallyExpanded]);
-
   const directMatch =
     searchActive &&
     (node.name.toLowerCase().includes(searchText!.toLowerCase()) ||
-      String(node.metadata?.jobId ?? "").includes(searchText!));
+      String(node.job?.jobId ?? "").includes(searchText!));
 
   const getIcon = (type?: string) => {
     switch (type) {
@@ -139,7 +133,7 @@ export default function TreeNode({
           {hasChildren ? (expanded ? "▼" : "▶") : "•"}
         </span>
 
-        {getIcon(node.metadata?.type)}
+        {getIcon(node.job?.type)}
 
         <span
           style={{
@@ -149,7 +143,7 @@ export default function TreeNode({
             whiteSpace: "nowrap",
           }}
         >
-          {node.metadata?.jobId}
+          {node.job?.jobId}
           {" - "}
           {node.name}
 
@@ -170,6 +164,7 @@ export default function TreeNode({
               selectedNode={selectedNode}
               onNodeSelected={onNodeSelected}
               expandAll={expandAll}
+              treeVersion={treeVersion}
               searchText={searchText}
             />
           ))}

@@ -1,4 +1,4 @@
-import type { JobFileMetadata } from "../models/JobFileMetadata";
+import type { ArchiveFile } from "../models/ArchiveFile";
 import {
     List,
     ListItemButton,
@@ -52,9 +52,9 @@ import InsertPhotoIcon
     };
 
 interface Props {
-  files: JobFileMetadata[];
-  selectedFile?: JobFileMetadata;
-  onFileSelected: (file: JobFileMetadata) => void;
+  files: ArchiveFile[];
+  selectedFile?: ArchiveFile;
+  onFileSelected: (file: ArchiveFile) => void;
 }
 
 export default function FileList({ files, selectedFile, onFileSelected }: Props) {
@@ -66,12 +66,12 @@ export default function FileList({ files, selectedFile, onFileSelected }: Props)
     
                 <ListItemButton
                 
-                    key={file.zipPath}
+                    key={file.archivePath}
                     selected={
                         
-                        selectedFile?.zipPath ===
+                        selectedFile?.archivePath ===
                         
-                        file.zipPath
+                        file.archivePath
                         
                         }
                     onClick={() => onFileSelected(file)}

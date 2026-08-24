@@ -37,7 +37,7 @@ export class ArchiveStatisticsService {
             );
 
         const metadata =
-            node.metadata;
+            node.job;
 
         if (metadata) {
 
